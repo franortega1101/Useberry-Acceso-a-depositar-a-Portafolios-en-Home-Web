@@ -6,4 +6,4 @@ Sitio de prueba con datos ficticios. No tiene relación con ningún producto rea
 - Versiones: `?v=a` (por defecto) y `?v=b`.
 - Modo diseño: `?modo=diseno` muestra un panel para cambiar de versión y reiniciar.
 - Tarea de ejemplo para Useberry: "Compra un café". Éxito: llegar a `#/listo`.
-- Snippet de Useberry: se pega en `index.html`, donde dice `USEBERRY-SNIPPET`.
+- Snippet de Useberry: ya está pegado al final del `<body>` de `index.html`.
