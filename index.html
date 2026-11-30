@@ -95,6 +95,14 @@
     var parts = (location.hash.replace(/^#\//, '') || 'home').split('/');
     var fn = screens[parts[0]] || screens.home;
     document.getElementById('app').innerHTML = fn(parts[1]);
+    var names = { home:'Inicio', producto:'Producto', carrito:'Carrito', listo:'Pedido listo' };
+    var key = screens[parts[0]] ? parts[0] : 'home';
+    var label = names[key];
+    if (key === 'producto') {
+      var pr = products.filter(function (x) { return String(x.id) === parts[1]; })[0];
+      if (pr) label += ' - ' + pr.name;
+    }
+    document.title = label + ' (versión ' + variant.toUpperCase() + ')';
     renderPanel(parts[0]);
   }
 
