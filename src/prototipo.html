@@ -438,7 +438,7 @@ function ovDraw(){let o=document.getElementById('ov');const b=document.querySele
  const r=b.getBoundingClientRect(),p=6,x1=r.left-p,y1=r.top-p,x2=r.right+p,y2=r.bottom+p,W=innerWidth,H=innerHeight;
  if(!o){o=document.createElement('div');o.id='ov';o.addEventListener('click',e=>e.stopPropagation());document.body.appendChild(o)}
  const d=(l,t,w,h)=>`<div class="dim" style="left:${l}px;top:${t}px;width:${Math.max(w,0)}px;height:${Math.max(h,0)}px"></div>`;
- o.innerHTML=d(0,0,W,y1)+d(0,y2,W,H-y2)+d(0,y1,x1,y2-y1)+d(x2,y1,W-x2,y2-y1)+`<div class="ring" style="left:${x1}px;top:${y1}px;width:${x2-x1}px;height:${y2-y1}px"></div><div class="ovt" style="left:${Math.max(12,x1-250-14)}px;top:${y1-6}px"><b>TAREA 2</b>${S.ovt||''}</div>`}
+ o.innerHTML=d(0,0,W,y1)+d(0,y2,W,H-y2)+d(0,y1,x1,y2-y1)+d(x2,y1,W-x2,y2-y1)+`<div class="ring" style="left:${x1}px;top:${y1}px;width:${x2-x1}px;height:${y2-y1}px"></div><div class="ovt" style="left:${Math.max(12,x1-250-14)}px;top:${y1-6}px"><b>MISIÓN 2</b>${S.ovt||''}</div>`}
 const _r1=render;render=function(){_r1();ovDraw()};addEventListener('resize',ovDraw);
 let PMS='home';
 function pmDraw(){const it=(x)=>`<button class="pmi ${PMS===x.id?'on':''}" data-pm="${x.id}"><span class="pmd"></span>${x.l}</button>`;
