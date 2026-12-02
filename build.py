@@ -77,6 +77,7 @@ document.addEventListener('click',async e=>{{const b=e.target.closest('button[da
  try{{await navigator.clipboard.writeText(b.dataset.u)}}catch(_){{const t=document.createElement('textarea');t.value=b.dataset.u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}}
  b.textContent='Copiado';b.classList.add('ok');setTimeout(()=>{{b.textContent='Copiar link';b.classList.remove('ok')}},1500)}});
 </script>
+'''+SNIPPET+'''
 </body>
 </html>
 '''

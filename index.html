@@ -95,5 +95,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button[dat
  try{await navigator.clipboard.writeText(b.dataset.u)}catch(_){const t=document.createElement('textarea');t.value=b.dataset.u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
  b.textContent='Copiado';b.classList.add('ok');setTimeout(()=>{b.textContent='Copiar link';b.classList.remove('ok')},1500)});
 </script>
+<script type="text/javascript" src="https://api.useberry.com/integrations/liveUrl/scripts/useberryScript.js"></script>
 </body>
 </html>
