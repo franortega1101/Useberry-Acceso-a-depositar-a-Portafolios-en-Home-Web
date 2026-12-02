@@ -1,0 +1,11 @@
+[
+ {"grupo": "Base", "desc": "Racional Web como está hoy en producción.", "items": [
+   {"id": "home", "nombre": "Home real", "detalle": "Flujo actual, sin cambios."}]},
+ {"grupo": "Tarea 1", "desc": "Tienes $300.000 y quieres sumarlos a tu inversión llamada Vacaciones.", "items": [
+   {"id": "t1c", "nombre": "T1C · Home actual", "detalle": "Control."},
+   {"id": "t1t", "nombre": "T1T · Pestaña Portafolios", "detalle": "Pestaña Portafolios en el menú lateral y card Portafolios en el Home."}]},
+ {"grupo": "Tarea 2", "desc": "Ahora quieres sumar $100.000 a tu inversión llamada Casa. Parte con el menú Crear movimiento abierto.", "items": [
+   {"id": "t2c", "nombre": "T2C · Control: distribución editable", "detalle": "Control nuevo."},
+   {"id": "t2a", "nombre": "T2A · Primero el método de pago", "detalle": "Elige banco o Khipu antes del destino."},
+   {"id": "t2b", "nombre": "T2B · Datos de transferencia primero", "detalle": "Muestra los datos del banco y la distribución en la primera pantalla."}]}
+]

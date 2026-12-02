@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prototipo de prueba</title>
+<style>
+  :root { --ink:#1f2328; --muted:#6b7280; --line:#e5e7eb; --brand:#2f6f4f; --bg:#f7f7f5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  .banner { background:#fff7d6; color:#7a5b00; text-align:center; font-size:12px; padding:6px; border-bottom:1px solid #f1e3a4; }
+  main { max-width:420px; margin:0 auto; padding:20px 16px 80px; }
+  h1 { font-size:22px; margin:8px 0 16px; }
+  h2 { font-size:16px; margin:0 0 4px; }
+  p { margin:0 0 12px; color:var(--muted); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .card.click { cursor:pointer; }
+  .price { font-weight:600; }
+  button, .btn { background:var(--brand); color:#fff; border:0; border-radius:6px; padding:10px 14px; font-size:15px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .row { display:flex; gap:10px; align-items:center; }
+  .total { display:flex; justify-content:space-between; font-weight:600; margin:14px 0; }
+  .center { text-align:center; padding-top:40px; }
+  a { color:var(--brand); }
+  #panel { position:fixed; right:12px; bottom:12px; width:240px; background:#111; color:#fff; border-radius:8px; padding:12px; font-size:12px; }
+  #panel b { display:block; margin-bottom:6px; }
+  #panel button { background:#333; padding:6px 8px; font-size:12px; margin:4px 4px 0 0; }
+</style>
+</head>
+<body>
+<div class="banner">Prototipo de prueba · datos ficticios</div>
+<main id="app"></main>
+<aside id="panel" hidden></aside>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var variant = params.get('v') === 'b' ? 'b' : 'a';
+  var designMode = params.get('modo') === 'diseno';
+
+  var products = [
+    { id: 1, name: 'Café filtrado', price: 2500 },
+    { id: 2, name: 'Capuccino',     price: 3200 },
+    { id: 3, name: 'Té verde',      price: 2200 }
+  ];
+  var cart = {};   // id -> cantidad
+
+  function fmt(n) { return '$' + n.toLocaleString('es-CL'); }
+  function count() { return Object.keys(cart).reduce(function (a, k) { return a + cart[k]; }, 0); }
+  function total() { return products.reduce(function (a, p) { return a + (cart[p.id] || 0) * p.price; }, 0); }
+  function add(id, n) { cart[id] = (cart[id] || 0) + n; if (cart[id] <= 0) delete cart[id]; }
+
+  var screens = {
+    home: function () {
+      var list = products.map(function (p) {
+        if (variant === 'b') {
+          return '<div class="card"><div><h2>' + p.name + '</h2><span class="price">' + fmt(p.price) + '</span></div>' +
+                 '<button data-add="' + p.id + '">Agregar</button></div>';
+        }
+        return '<div class="card click" data-go="#/producto/' + p.id + '"><div><h2>' + p.name + '</h2>' +
+               '<span class="price">' + fmt(p.price) + '</span></div><span>›</span></div>';
+      }).join('');
+      return '<h1>Cafetería Demo</h1><p>Elige tu pedido.</p>' + list +
+             '<div class="row"><button data-go="#/carrito"' + (count() ? '' : ' disabled') + '>Ver carrito (' + count() + ')</button></div>';
+    },
+    producto: function (id) {
+      var p = products.filter(function (x) { return String(x.id) === id; })[0];
+      if (!p) return screens.home();
+      var q = cart[p.id] || 0;
+      return '<h1>' + p.name + '</h1><p>' + fmt(p.price) + ' por unidad.</p>' +
+             '<div class="row"><button class="ghost" data-add="' + p.id + '" data-n="-1" data-stay="1">−</button>' +
+             '<b>' + q + '</b><button class="ghost" data-add="' + p.id + '" data-n="1" data-stay="1">+</button></div><br>' +
+             '<div class="row"><button data-go="#/carrito"' + (q ? '' : ' disabled') + '>Ir al carrito</button>' +
+             '<button class="ghost" data-go="#/home">Volver</button></div>';
+    },
+    carrito: function () {
+      var rows = products.filter(function (p) { return cart[p.id]; }).map(function (p) {
+        return '<div class="card"><div><h2>' + p.name + '</h2><span>x' + cart[p.id] + '</span></div>' +
+               '<span class="price">' + fmt(p.price * cart[p.id]) + '</span></div>';
+      }).join('') || '<p>Tu carrito está vacío.</p>';
+      return '<h1>Carrito</h1>' + rows + '<div class="total"><span>Total</span><span>' + fmt(total()) + '</span></div>' +
+             '<div class="row"><button data-go="#/listo"' + (count() ? '' : ' disabled') + '>Pagar</button>' +
+             '<button class="ghost" data-go="#/home">Seguir comprando</button></div>';
+    },
+    listo: function () {
+      var t = fmt(total());
+      return '<div class="center"><h1>¡Pedido listo!</h1><p>Total pagado: ' + t + '</p>' +
+             '<button data-reset="1">Volver al inicio</button></div>';
+    }
+  };
+
+  function render() {
+    var parts = (location.hash.replace(/^#\//, '') || 'home').split('/');
+    var fn = screens[parts[0]] || screens.home;
+    document.getElementById('app').innerHTML = fn(parts[1]);
+    var names = { home:'Inicio', producto:'Producto', carrito:'Carrito', listo:'Pedido listo' };
+    var key = screens[parts[0]] ? parts[0] : 'home';
+    var label = names[key];
+    if (key === 'producto') {
+      var pr = products.filter(function (x) { return String(x.id) === parts[1]; })[0];
+      if (pr) label += ' - ' + pr.name;
+    }
+    document.title = label + ' (versión ' + variant.toUpperCase() + ')';
+    renderPanel(parts[0]);
+  }
+
+  function renderPanel(route) {
+    var el = document.getElementById('panel');
+    if (!designMode) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<b>Modo diseño</b>Pantalla: ' + route + '<br>Versión: ' + variant.toUpperCase() +
+      '<br><button data-variant="a">Versión A</button><button data-variant="b">Versión B</button>' +
+      '<button data-reset="1">Reiniciar</button>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go],[data-add],[data-reset],[data-variant]');
+    if (!t) return;
+    if (t.dataset.variant) {
+      params.set('v', t.dataset.variant);
+      location.search = params.toString() + location.hash;
+      return;
+    }
+    if (t.dataset.reset) { cart = {}; location.hash = '#/home'; render(); return; }
+    if (t.dataset.add) {
+      add(Number(t.dataset.add), Number(t.dataset.n || 1));
+      if (t.dataset.stay || variant === 'b') { render(); return; }
+    }
+    if (t.dataset.go) location.hash = t.dataset.go;
+  });
+
+  window.addEventListener('hashchange', render);
+  render();
+})();
+</script>
+<script type="text/javascript" src="https://api.useberry.com/integrations/liveUrl/scripts/useberryScript.js"></script>
+</body>
+</html>

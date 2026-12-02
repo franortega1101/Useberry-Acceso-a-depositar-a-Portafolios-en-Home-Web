@@ -1,9 +1,9 @@
-# Prueba de sitio para Useberry
+# Prototipos · Acceso a depositar en Home web
 
-Sitio de prueba con datos ficticios. No tiene relación con ningún producto real.
+Réplica navegable de Racional Web con **datos ficticios**, para el test en Useberry.
 
-- Pantallas: `#/home`, `#/producto/1`, `#/carrito`, `#/listo` (cada una tiene su propia URL).
-- Versiones: `?v=a` (por defecto) y `?v=b`.
-- Modo diseño: `?modo=diseno` muestra un panel para cambiar de versión y reiniciar.
-- Tarea de ejemplo para Useberry: "Compra un café". Éxito: llegar a `#/listo`.
-- Snippet de Useberry: ya está pegado al final del `<body>` de `index.html`.
+- **Menú:** `index.html` lista todas las versiones con su link.
+- **Una página por versión:** `home/`, `t1c/`, `t1t/`, `t2c/`, `t2a/`, `t2b/`. Cada una parte fija en su versión y sin el menú de propuestas.
+- **Snippet de Useberry:** va al final del `<body>` de cada página.
+- **Cómo actualizar:** reemplazar `src/prototipo.html` por la versión nueva del prototipo y correr `python3 build.py`. Las versiones se definen en `prototipos.json`.
+- `prueba-cafe/`: sitio de prueba anterior (café ficticio) para probar Useberry.
