@@ -9,13 +9,21 @@ for grupo in P:
     for it in grupo['items']:
         html = SRC.replace('<title>Racional Web · pantallas base</title>', '<title>Racional</title>', 1)
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">', 1)
-        boot = ('<script>/* versión fija de esta página */pmGo(%s);'
+        boot = ('<script>/* versión fija de esta página */window.LISTO_URL="listo/";pmGo(%s);'
                 'document.getElementById("pm").style.display="none";</script>\n' % json.dumps(it['id']))
         i = html.rindex('</body>')
-        html = html[:i] + boot + SNIPPET + '\n' + html[i:]
+        page = html[:i] + boot + SNIPPET + '\n' + html[i:]
         out = ROOT / it['id']
         out.mkdir(exist_ok=True)
-        (out / 'index.html').write_text(html, encoding='utf-8')
+        (out / 'index.html').write_text(page, encoding='utf-8')
+        # Pantalla final real y única de esta versión: <id>/listo/
+        fin = ('<script>/* pantalla final */window.ON_LISTO=true;pmGo(%s);'
+               'document.getElementById("pm").style.display="none";'
+               'let d={};try{d=JSON.parse(sessionStorage.getItem("listo")||"{}")}catch(e){}'
+               'S={...S,ov:false,menu:null,mdl:null,kvia:d.kvia||"khipu",kdst:d.kdst||"",kamt:d.kamt||"",fpdst:d.fpdst===undefined?null:d.fpdst,dd:d.dd===undefined?S.dd:d.dd,screen:"kok"};render();'
+               'history.replaceState(null,"",location.pathname);document.title=d.title||"Racional · Listo";</script>\n' % json.dumps(it['id']))
+        (out / 'listo').mkdir(exist_ok=True)
+        (out / 'listo' / 'index.html').write_text(html[:i] + fin + SNIPPET + '\n' + html[i:], encoding='utf-8')
         print('ok', it['id'])
 
 # ---------- Menú (index.html) ----------
@@ -29,7 +37,8 @@ for g in P:
         <span class="name">{H.escape(it['nombre'])}</span>
         <span class="det">{H.escape(it['detalle'])}</span>
       </a>
-      <div class="link"><code>…/{it['id']}/</code><button data-u="{BASE}{it['id']}/">Copiar link</button></div>
+      <div class="link"><code>Inicio · …/{it['id']}/</code><button data-u="{BASE}{it['id']}/">Copiar link</button></div>
+      <div class="link"><code>Pantalla final · …/{it['id']}/listo/</code><button data-u="{BASE}{it['id']}/listo/">Copiar link</button></div>
     </article>''' for it in g['items'])
     sec.append(f'''
   <section>
