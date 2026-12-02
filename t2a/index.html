@@ -358,6 +358,9 @@ td svg.ico,.t2 svg.ico{display:inline-block;width:12px;height:12px;vertical-alig
 .pmi .pmd{width:14px;height:14px;border-radius:50%;border:1.5px solid #c4c8ce;flex:none;display:flex;align-items:center;justify-content:center}
 .pmi.on .pmd{border-color:#0d0d0f}.pmi.on .pmd:after{content:'';width:8px;height:8px;border-radius:50%;background:#0d0d0f}
 @keyframes bsp{to{transform:rotate(360deg)}}.bspin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:bsp .7s linear infinite}
+
+/* scroll de documento (para que Useberry registre bien scroll y clics) */
+html,body{height:auto;min-height:100%}.app{height:auto;min-height:100vh}.top{position:sticky;top:0}.body{min-height:calc(100vh - 48px)}.side{position:sticky;top:48px;height:calc(100vh - 48px);align-self:flex-start;overflow:auto}.main{overflow:visible}
 </style>
 </head>
 <body>
@@ -1353,18 +1356,20 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 /* Rutas por pantalla (para Useberry): cada pantalla cambia la URL; la final es siempre #/listo */
 const SLUG=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function DISTN(){const d=S.dd;return !d?'Manual':d.t==='s'?'Billetera de Stocks':d.ks.map(i=>PORTS[i].n).join(' + ')}
-function KDEST(){if(S.fpdst==='Billetera de Stocks')return 'Billetera de Stocks';if(S.fpv==='cm')return cmDest().map(i=>PORTS[i].n).join(' + ')||'sin destino';return (PORTS[S.port||0]||{}).n||'sin destino'}
+function DISTN(){const d=S.dd;return !d?'Manual':d.t==='s'?'Billetera de Stocks':d.ks.length>1?'Múltiples Portafolios':PORTS[d.ks[0]].n}
+function KDEST(){if(S.fpdst==='Billetera de Stocks')return 'Billetera de Stocks';if(S.fpv==='cm'){const k=cmDest();return k.length>1?'Múltiples Portafolios':k.length?PORTS[k[0]].n:'sin destino'}return (PORTS[S.port||0]||{}).n||'sin destino'}
 const RN={home:'inicio',dep:'depositar-a-portafolios',depbs:'depositar-a-billetera',dondedep:'donde-depositar',fpago:'forma-de-pago',banco:'datos-de-transferencia',abanco:'datos-de-transferencia',bdat:'como-quieres-depositar',am:'como-quieres-depositar',distflow:'distribucion',kcrear:'khipu-cargando',kpagar:'khipu-bancos',kconn:'khipu-conectando',klogin:'khipu-login',kconn2:'khipu-autorizando',kok:'listo',pend:'pendiente',portafolios:'mis-portafolios',pdet:'portafolio',billetera:'billetera',poder:'poder-de-compra',cuenta:'mi-cuenta'};
 function ROUTE(){const sc=S.screen;let r=RN[sc]||sc;
- if(['banco','abanco','bdat'].includes(sc))r+='/distribucion-'+SLUG(DISTN());
- if(sc==='kpagar')r+='/destino-'+SLUG(KDEST());
+ if(['banco','abanco','bdat'].includes(sc))r+='/'+SLUG(DISTN());
+ if(sc==='klogin')r+='/'+SLUG(S.kdst||KDEST())+'/distribucion-'+SLUG(DISTN());
+ if(sc==='kpagar')r+='/'+SLUG(S.kdst||KDEST());
  if(sc==='pdet')r+='/'+SLUG((PORTS[S.port||0]||{}).n||'');
  if(sc==='distflow')r+='/'+(S.ds||'');
+ if(sc==='pend'&&S.pend)r+='/'+SLUG(S.pend.title||'');
  return '#/'+r}
-const TN={inicio:'Inicio','depositar-a-portafolios':'Depositar a Portafolios','depositar-a-billetera':'Depositar a Billetera','donde-depositar':'Dónde depositar','forma-de-pago':'Forma de pago','datos-de-transferencia':'Depositar desde mi banco','como-quieres-depositar':'¿Cómo quieres depositar?',distribucion:'Distribución de depósitos','khipu-cargando':'Khipu','khipu-bancos':'Khipu · Bancos','khipu-conectando':'Khipu','khipu-login':'Khipu · Login','khipu-autorizando':'Khipu','mis-portafolios':'Mis Portafolios',portafolio:'Portafolio',billetera:'Billetera','poder-de-compra':'Poder de compra','mi-cuenta':'Mi cuenta',pendiente:'Pantalla pendiente'};
-function TITLE(){if(S.screen==='kok')return 'Racional · Listo · '+(S.kvia==='banco'?'transferencia desde mi banco':'Khipu')+' · destino: '+(S.kvia==='banco'?S.kdst:S.kdst||KDEST())+' · distribución: '+DISTN();return 'Racional · '+(TN[RN[S.screen]||S.screen]||S.screen)}
-const _r4=render;render=function(){if(S.screen==='kcrear'){S.kvia='khipu';S.kdst=KDEST()}if(S.screen==='kok'&&window.LISTO_URL&&!window.ON_LISTO){try{sessionStorage.setItem('listo',JSON.stringify({kvia:S.kvia,kdst:S.kdst,kamt:S.kamt,fpdst:S.fpdst,dd:S.dd,title:TITLE()}))}catch(e){}location.href=window.LISTO_URL;return}_r4();try{const r=ROUTE();if(location.hash!==r)history.pushState(null,'',r);document.title=TITLE()}catch(e){}};
+const TN={inicio:'Inicio','depositar-a-portafolios':'Depositar a Portafolios','depositar-a-billetera':'Depositar a Billetera','donde-depositar':'Dónde depositar','forma-de-pago':'Forma de pago','datos-de-transferencia':'Depositar desde mi banco','como-quieres-depositar':'¿Cómo quieres depositar?',distribucion:'Distribución de depósitos','khipu-cargando':'Khipu','khipu-bancos':'Khipu · Bancos','khipu-conectando':'Khipu','khipu-login':'Khipu · Login','khipu-autorizando':'Khipu','mis-portafolios':'Mis Portafolios',portafolio:'Portafolio',billetera:'Billetera','poder-de-compra':'Poder de compra','mi-cuenta':'Mi cuenta',pendiente:'Pantalla pendiente',stocks:'Mis Stocks',explorar:'Explorar',detail:'Detalle de acción',orddet:'Detalle de orden',ordok:'Orden creada',descubrir:'Descubrir',movimientos:'Movimientos',favoritos:'Favoritos',reads:'Reads',mind:'Mind'};
+function TITLE(){if(S.screen==='kok')return 'Racional · Listo · '+(S.kvia==='banco'?'transferencia desde mi banco':'Khipu')+' · destino: '+(S.kvia==='banco'?S.kdst:S.kdst||KDEST())+' · distribución: '+DISTN();const sc=S.screen,base=TN[RN[sc]||sc]||(sc.charAt(0).toUpperCase()+sc.slice(1));if(['banco','abanco','bdat'].includes(sc))return 'Racional · '+base+' · '+DISTN();if(sc==='kpagar')return 'Racional · '+base+' · '+(S.kdst||KDEST());if(sc==='klogin')return 'Racional · '+base+' · '+(S.kdst||KDEST())+' · distribución '+DISTN();if(sc==='pend')return 'Racional · Pendiente · '+((S.pend&&S.pend.title)||'');if(sc==='pdet')return 'Racional · Portafolio '+((PORTS[S.port||0]||{}).n||'');return 'Racional · '+base}
+const _r4=render;render=function(){if(S.screen==='kcrear'){S.kvia='khipu';S.kdst=KDEST()}if(S.screen==='kok'&&window.LISTO_URL&&!window.ON_LISTO){try{sessionStorage.setItem('listo',JSON.stringify({kvia:S.kvia,kdst:S.kdst,kamt:S.kamt,fpdst:S.fpdst,dd:S.dd,title:TITLE()}))}catch(e){}location.href=window.LISTO_URL;return}_r4();try{if(!['kcrear','kconn','kconn2'].includes(S.screen)){const r=ROUTE();if(location.hash!==r)history.pushState(null,'',r);document.title=TITLE()}}catch(e){}};
 </script>
 <script>/* versión fija de esta página */window.LISTO_URL="listo/";pmGo("t2a");document.getElementById("pm").style.display="none";</script>
 <script type="text/javascript" src="https://api.useberry.com/integrations/liveUrl/scripts/useberryScript.js"></script>
