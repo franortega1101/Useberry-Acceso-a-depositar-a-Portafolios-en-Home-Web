@@ -81,7 +81,6 @@ INDEX = f'''<!DOCTYPE html>
   <h1>Prototipos · Acceso a depositar en Home web</h1>
   <p class="sub">Datos ficticios. Cada versión tiene su propia página para usarla en Useberry.</p>
   {''.join(sec)}
-  <svg role="img" aria-label="Estrella amarilla" width="96" height="96" viewBox="0 0 24 24" style="display:block;margin:0 auto"><path fill="#facc15" d="M12 2l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.02l-5.88 3.09 1.12-6.55L2.48 8.92l6.58-.96z"/></svg>
 <script>
 document.addEventListener('click',async e=>{{const b=e.target.closest('button[data-u]');if(!b)return;
  try{{await navigator.clipboard.writeText(b.dataset.u)}}catch(_){{const t=document.createElement('textarea');t.value=b.dataset.u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}}
